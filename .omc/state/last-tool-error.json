@@ -1,7 +1,0 @@
-{
-  "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"open ./TurtleNeckGuard.app && echo \\\"launched\\\" && sleep 2 && pgrep -lf TurtleNeckGuard\",\"description\":\"Launch the app and confirm process\"}",
-  "error": "Exit code 1\nlaunched\nsudo: a terminal is required to read the password; either use the -S option to read from standard input or configure an askpass helper\nsudo: a password is required",
-  "timestamp": "2026-06-29T08:48:02.377Z",
-  "retry_count": 1
-}

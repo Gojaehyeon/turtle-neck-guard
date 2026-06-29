@@ -2,17 +2,24 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let monitor = PostureMonitor()
+    private let beeper = Beeper()
     private var overlays: [OverlayWindow] = []
     private var statusItem: NSStatusItem!
+    private var wasActive = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
         makeOverlays()
 
-        monitor.onState = { [weak self] active, severity in
+        monitor.onState = { [weak self] active, _ in
+            guard let self else { return }
             // Binary: turtle goes full-center when active, fully hidden otherwise.
-            self?.overlays.forEach { $0.update(coverage: active ? 1.0 : 0.0) }
-            self?.updateStatusGlyph(active: active, severity: severity)
+            self.overlays.forEach { $0.update(coverage: active ? 1.0 : 0.0) }
+
+            // Beep on the rising edge, keep nagging while active, silence on release.
+            if active && !self.wasActive { self.beeper.start() }
+            else if !active && self.wasActive { self.beeper.stop() }
+            self.wasActive = active
         }
         monitor.onCalibrated = { [weak self] in
             self?.setStatus("✅ 기준 자세 저장 완료 — 감시 시작")
@@ -66,17 +73,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         (statusItem.menu?.item(withTag: 100))?.title = text
     }
 
-    private func updateStatusGlyph(active: Bool, severity: Double) {
-        let glyph: String
-        if active {
-            glyph = "🚨🐢"               // extreme posture held ≥2s — turtle is out
-        } else if severity > 0.5 {
-            glyph = "😮🐢"               // leaning in, not yet extreme/sustained
-        } else {
-            glyph = "🐢"                 // good posture
-        }
-        statusItem.button?.title = glyph
-    }
 }
 
 let app = NSApplication.shared
